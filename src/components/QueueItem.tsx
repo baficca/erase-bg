@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import type { QueueItem as QueueItemType } from '../hooks/useEraseBgQueue'
 import { StatusText } from './StatusText'
 import { DownloadButton } from './DownloadButton'
@@ -10,32 +10,26 @@ function withoutExtension(filename: string): string {
 
 const ACTIVE_STATUSES = new Set(['downloading-model', 'processing'])
 
-// Module-scoped so StrictMode's double-invoked useMemo factory (dev only)
-// reuses the URL from its first call instead of allocating a second one that
-// would otherwise be discarded by React and never revoked. Keyed by blob
-// (WeakMap) so entries don't hold blobs alive past their natural lifetime.
-const objectUrlsByBlob = new WeakMap<Blob, string>()
-
-function getObjectUrl(blob: Blob): string {
-  let url = objectUrlsByBlob.get(blob)
-  if (url === undefined) {
-    url = URL.createObjectURL(blob)
-    objectUrlsByBlob.set(blob, url)
-  }
-  return url
-}
-
 export function QueueItem({ item }: { item: QueueItemType }) {
-  const resultUrl = useMemo(
-    () => (item.resultBlob ? getObjectUrl(item.resultBlob) : undefined),
-    [item.resultBlob],
-  )
+  const [resultUrl, setResultUrl] = useState<string>()
 
   useEffect(() => {
-    return () => {
-      if (resultUrl) URL.revokeObjectURL(resultUrl)
+    // Deriving an object URL from a Blob is an unavoidable side effect
+    // (URL.createObjectURL allocates a browser-tracked resource) that cannot
+    // be computed purely during render or via useMemo without risking a
+    // StrictMode double-invoke leak (a memoized factory's side effect has no
+    // paired cleanup). This create/cleanup/create cycle is correctly paired
+    // under StrictMode's dev-mode double-invoke of effects: the discarded
+    // first URL is revoked immediately, and the second is the one left live.
+    if (!item.resultBlob) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setResultUrl(undefined)
+      return
     }
-  }, [resultUrl])
+    const url = URL.createObjectURL(item.resultBlob)
+    setResultUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [item.resultBlob])
 
   const isActive = ACTIVE_STATUSES.has(item.status)
   const imageSrc = resultUrl ?? item.previewUrl
