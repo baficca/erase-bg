@@ -4,6 +4,8 @@ A small React + TypeScript demo showcasing [`@thebarbadev/erase-bg`](https://git
 
 Drag images in, watch them get processed one at a time, and download the results as PNGs with transparent backgrounds.
 
+[![Live Demo](https://img.shields.io/badge/demo-live-blue)](https://thebarbadev.github.io/erase-bg-demo/)
+
 ## How it works
 
 - Background removal runs fully client-side via [ONNX Runtime Web](https://onnxruntime.ai/), using an ISNet segmentation model.
@@ -19,8 +21,7 @@ This builds against a local dependency on [@thebarbadev/erase-bg](https://github
 "@thebarbadev/erase-bg": "file:/path/to/erase-bg/thebarbadev-erase-bg-0.1.0.tgz"
 ```
 
-Since `erase-bg` isn't published to the npm registry, it's expected to live as a sibling repo.
-See [@thebarbadev/erase-bg](https://github.com/thebarbadev/erase-bg) repository for installation instructions.
+Since [@thebarbadev/erase-bg](https://github.com/thebarbadev/erase-bg) isn't published to the npm registry, clone it as a sibling repository and follow its installation instructions.
 
 ## Scripts
 
