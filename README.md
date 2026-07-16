@@ -4,6 +4,8 @@
 
 Remove image backgrounds entirely in the browser — no server, no API key, no data leaves the device.
 
+**[Live demo →](https://thebarbadev.github.io/erase-bg-demo/)**
+
 The library runs an [ISNet](https://huggingface.co/imgly/isnet-general-onnx) ONNX segmentation model via [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html), using WebGPU when available and falling back to WASM.
 
 | Before | After |
