@@ -100,7 +100,8 @@ export function useEraseBgQueue() {
         status: 'queued',
       }))
 
-      setItems((prev) => [...prev, ...newItems])
+      itemsRef.current = [...itemsRef.current, ...newItems]
+      setItems(itemsRef.current)
       void runQueue()
     },
     [runQueue],
