@@ -1,0 +1,64 @@
+import type { InferenceSession } from 'onnxruntime-web';
+
+/**
+ * Applies the model's segmentation mask to the original image and returns a
+ * transparent-background PNG as a {@link Blob}.
+ *
+ * The mask tensor produced by the model covers a 1024×1024 letterboxed canvas.
+ * This function reverses the letterbox transform — using the same `offsetX`,
+ * `offsetY`, `newWidth`, and `newHeight` values from {@link preprocess} — to
+ * map each output pixel back to the correct mask sample. The resulting alpha
+ * channel is written directly onto the original-resolution image.
+ *
+ * @param mask - Raw model output tensor containing per-pixel foreground
+ *   probabilities in [0, 1] over the 1024×1024 input space.
+ * @param bitmap - Original source image (used for color data and dimensions).
+ * @param offsetX - Horizontal letterbox padding returned by {@link preprocess}.
+ * @param offsetY - Vertical letterbox padding returned by {@link preprocess}.
+ * @param newWidth - Scaled image width returned by {@link preprocess}.
+ * @param newHeight - Scaled image height returned by {@link preprocess}.
+ * @returns PNG blob of the original image with the background removed.
+ */
+export async function postprocess(
+  mask: InferenceSession.OnnxValueMapType[string],
+  bitmap: ImageBitmap,
+  offsetX: number,
+  offsetY: number,
+  newWidth: number,
+  newHeight: number
+): Promise<Blob> {
+  const maskData = mask.data as Float32Array;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Failed to get canvas context');
+
+  ctx.drawImage(bitmap, 0, 0);
+
+  const outImageData = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+  const { data: outData } = outImageData;
+
+  for (let y = 0; y < bitmap.height; y++) {
+    for (let x = 0; x < bitmap.width; x++) {
+      const maskX = Math.round((x * newWidth) / bitmap.width + offsetX);
+      const maskY = Math.round((y * newHeight) / bitmap.height + offsetY);
+      const maskIdx = maskY * 1024 + maskX;
+      const alpha = maskData[maskIdx]! * 255;
+      const pixelIdx = (y * bitmap.width + x) * 4;
+      outData[pixelIdx + 3] = alpha;
+    }
+  }
+
+  ctx.putImageData(outImageData, 0, 0);
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((b) => {
+      if (!b) {
+				return reject(new Error('Failed to convert canvas to blob'));	
+			}
+			resolve(b);
+    }, 'image/png')
+  })
+}

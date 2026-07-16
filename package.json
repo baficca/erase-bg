@@ -1,0 +1,57 @@
+{
+  "name": "@thebarbadev/erase-bg",
+  "version": "0.1.0",
+  "description": "Remove background from images in the browser using AI",
+  "keywords": [
+    "thebarbadev",
+    "erase-bg",
+    "erase-background",
+    "remove-background",
+    "client-side",
+    "image-segmentation",
+    "image",
+    "onnx"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:thebarbadev/erase-bg.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "TheBarba",
+    "email": "contact@thebarba.dev",
+    "url": "https://thebarba.dev"
+  },
+  "bugs": {
+    "email": "contact@thebarba.dev"
+  },
+  "type": "module",
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "tsup": "^8.5.1",
+    "vitest": "^4.1.10"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "onnxruntime-web": "^1.26.0"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts",
+    "test": "vitest run"
+  }
+}
