@@ -40,9 +40,10 @@ export function useEraseBgQueue() {
   const updateItem = useCallback(
     (id: string, patch: Partial<QueueItem>) => {
       if (!isMountedRef.current) return
-      setItems((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+      itemsRef.current = itemsRef.current.map((item) =>
+        item.id === id ? { ...item, ...patch } : item,
       )
+      setItems(itemsRef.current)
     },
     [],
   )
