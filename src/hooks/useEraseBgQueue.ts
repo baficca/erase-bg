@@ -31,12 +31,15 @@ export function useEraseBgQueue() {
   const itemsRef = useRef<QueueItem[]>([])
   const isRunningRef = useRef(false)
   const hasDownloadedModelRef = useRef(false)
+  const isMountedRef = useRef(true)
 
-  // eslint-disable-next-line react-hooks/refs
-  itemsRef.current = items
+  useEffect(() => {
+    itemsRef.current = items
+  })
 
   const updateItem = useCallback(
     (id: string, patch: Partial<QueueItem>) => {
+      if (!isMountedRef.current) return
       setItems((prev) =>
         prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
       )
@@ -104,9 +107,9 @@ export function useEraseBgQueue() {
   )
 
   useEffect(() => {
-    const currentItems = itemsRef.current
     return () => {
-      for (const item of currentItems) {
+      isMountedRef.current = false
+      for (const item of itemsRef.current) {
         URL.revokeObjectURL(item.previewUrl)
       }
     }
