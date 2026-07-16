@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { QueueItem as QueueItemType } from '../hooks/useEraseBgQueue'
 import { StatusText } from './StatusText'
 import { DownloadButton } from './DownloadButton'
@@ -11,15 +11,16 @@ function withoutExtension(filename: string): string {
 const ACTIVE_STATUSES = new Set(['downloading-model', 'processing'])
 
 export function QueueItem({ item }: { item: QueueItemType }) {
-  const [resultUrl, setResultUrl] = useState<string>()
+  const resultUrl = useMemo(
+    () => (item.resultBlob ? URL.createObjectURL(item.resultBlob) : undefined),
+    [item.resultBlob],
+  )
 
   useEffect(() => {
-    const url = item.resultBlob ? URL.createObjectURL(item.resultBlob) : undefined
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setResultUrl(url)
-    if (!url) return
-    return () => URL.revokeObjectURL(url)
-  }, [item.resultBlob])
+    return () => {
+      if (resultUrl) URL.revokeObjectURL(resultUrl)
+    }
+  }, [resultUrl])
 
   const isActive = ACTIVE_STATUSES.has(item.status)
   const imageSrc = resultUrl ?? item.previewUrl
