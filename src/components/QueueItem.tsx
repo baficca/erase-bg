@@ -10,9 +10,24 @@ function withoutExtension(filename: string): string {
 
 const ACTIVE_STATUSES = new Set(['downloading-model', 'processing'])
 
+// Module-scoped so StrictMode's double-invoked useMemo factory (dev only)
+// reuses the URL from its first call instead of allocating a second one that
+// would otherwise be discarded by React and never revoked. Keyed by blob
+// (WeakMap) so entries don't hold blobs alive past their natural lifetime.
+const objectUrlsByBlob = new WeakMap<Blob, string>()
+
+function getObjectUrl(blob: Blob): string {
+  let url = objectUrlsByBlob.get(blob)
+  if (url === undefined) {
+    url = URL.createObjectURL(blob)
+    objectUrlsByBlob.set(blob, url)
+  }
+  return url
+}
+
 export function QueueItem({ item }: { item: QueueItemType }) {
   const resultUrl = useMemo(
-    () => (item.resultBlob ? URL.createObjectURL(item.resultBlob) : undefined),
+    () => (item.resultBlob ? getObjectUrl(item.resultBlob) : undefined),
     [item.resultBlob],
   )
 
