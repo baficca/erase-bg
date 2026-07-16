@@ -33,10 +33,6 @@ export function useEraseBgQueue() {
   const hasDownloadedModelRef = useRef(false)
   const isMountedRef = useRef(true)
 
-  useEffect(() => {
-    itemsRef.current = items
-  })
-
   const updateItem = useCallback(
     (id: string, patch: Partial<QueueItem>) => {
       if (!isMountedRef.current) return
