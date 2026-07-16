@@ -107,6 +107,14 @@ File → ImageBitmap → preprocess → ONNX inference → postprocess → PNG B
 | `canvas` | Image processing | — |
 | `ImageBitmap` | Efficient image decoding | — |
 
+## About this project
+
+Built as a focused, from-scratch implementation of client-side background
+removal — covering the full pipeline (preprocessing, ONNX inference,
+postprocessing) rather than wrapping an existing library. Not intended
+to replace production-grade tools like `@imgly/background-removal-js`;
+the goal here was understanding and implementing the pipeline end-to-end.
+
 ## License
 
 MIT © [TheBarba](https://thebarba.dev)
