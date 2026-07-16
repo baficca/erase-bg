@@ -13,25 +13,14 @@ Drag images in, watch them get processed one at a time, and download the results
 
 ## Getting started
 
-This builds against a local dependency on `@thebarbadev/erase-bg`:
+This builds against a local dependency on [@thebarbadev/erase-bg](https://github.com/thebarbadev/erase-bg):
 
 ```json
-"@thebarbadev/erase-bg": "file:../img-erase-bg/thebarbadev-erase-bg-0.1.0.tgz"
+"@thebarbadev/erase-bg": "file:/path/to/erase-bg/thebarbadev-erase-bg-0.1.0.tgz"
 ```
 
-`erase-bg` isn't published to the npm registry — it's expected to live as a sibling repo. Build the tarball there first:
-
-```bash
-# in the erase-bg repo
-npm pack
-```
-
-Then make sure the resulting `.tgz` path matches the `dependencies` entry in `package.json` above (adjust the relative path/version if yours differs). Only then install and run:
-
-```bash
-npm install
-npm run dev
-```
+Since `erase-bg` isn't published to the npm registry, it's expected to live as a sibling repo.
+See [@thebarbadev/erase-bg](https://github.com/thebarbadev/erase-bg) repository for instructions.
 
 ## Scripts
 
