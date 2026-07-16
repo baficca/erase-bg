@@ -107,6 +107,7 @@ export function useEraseBgQueue() {
   )
 
   useEffect(() => {
+    isMountedRef.current = true
     return () => {
       isMountedRef.current = false
       for (const item of itemsRef.current) {
