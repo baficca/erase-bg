@@ -20,7 +20,7 @@ This builds against a local dependency on [@thebarbadev/erase-bg](https://github
 ```
 
 Since `erase-bg` isn't published to the npm registry, it's expected to live as a sibling repo.
-See [@thebarbadev/erase-bg](https://github.com/thebarbadev/erase-bg) repository for instructions.
+See [@thebarbadev/erase-bg](https://github.com/thebarbadev/erase-bg) repository for installation instructions.
 
 ## Scripts
 
