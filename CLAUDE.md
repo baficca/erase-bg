@@ -9,18 +9,16 @@ React demo showcasing `@thebarbadev/erase-bg` — client-side background removal
 - Stack: React + TypeScript only, no React Compiler (project is small, no re-render performance pressure — not worth the added build complexity).
 - Linting: ESLint (not Oxlint — project is small enough that Oxlint's speed advantage doesn't matter, and ESLint's plugin ecosystem, especially `eslint-plugin-react-hooks`, is more complete).
 - Fully static — no backend. Meant to be hosted on GitHub Pages (or similar static host). Remember to set the correct `base` path for GH Pages project sites.
+- Queue processes one image at a time, sequentially — a single ONNX session/model is shared across all items in the queue, downloaded once per session. Do not parallelize.
 
 ## Goal
 
-This demo exists to prove two separate things, intentionally:
-1. That the `erase-bg` library works end-to-end in a real app.
-2. That the author can build a non-trivial React UI — not just a form wrapping one function call.
+This demo exists to show the `erase-bg` library functionality.
 
-For (2), the plan is to go beyond a minimal file-input demo:
-- Drag & drop with a processing queue (multiple images, not just one)
-- Before/after comparison with a slider
-- Session history of processed images
-- Real loading states (model download vs. inference vs. done) — the model download is slow on first load, so this is a genuine UX problem to solve, not decoration
+## Code Style
+
+- Claude Code is just a tool, it doesn't co-author code. Do not write commit messages with "Co-Authored by Claude Code".
+- Only comment complex code.
 
 ## Related
 

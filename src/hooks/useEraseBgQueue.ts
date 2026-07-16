@@ -28,6 +28,7 @@ function createId(): string {
 
 export function useEraseBgQueue() {
   const [items, setItems] = useState<QueueItem[]>([])
+  const [rejectedFileNames, setRejectedFileNames] = useState<string[]>([])
   const itemsRef = useRef<QueueItem[]>([])
   const isRunningRef = useRef(false)
   const hasDownloadedModelRef = useRef(false)
@@ -86,9 +87,15 @@ export function useEraseBgQueue() {
 
   const addFiles = useCallback(
     (files: FileList | File[]) => {
-      const accepted = Array.from(files).filter((file) =>
+      const incoming = Array.from(files)
+      const accepted = incoming.filter((file) =>
         file.type.startsWith('image/'),
       )
+      const rejected = incoming.filter(
+        (file) => !file.type.startsWith('image/'),
+      )
+      setRejectedFileNames(rejected.map((file) => file.name))
+
       if (accepted.length === 0) return
 
       const newItems: QueueItem[] = accepted.map((file) => ({
@@ -115,5 +122,5 @@ export function useEraseBgQueue() {
     }
   }, [])
 
-  return { items, addFiles }
+  return { items, addFiles, rejectedFileNames }
 }

@@ -22,7 +22,6 @@ export function QueueItem({ item }: { item: QueueItemType }) {
     // under StrictMode's dev-mode double-invoke of effects: the discarded
     // first URL is revoked immediately, and the second is the one left live.
     if (!item.resultBlob) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setResultUrl(undefined)
       return
     }

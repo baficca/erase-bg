@@ -40,7 +40,7 @@ export function DropZone({
       }`}
     >
       <p className="text-gray-600">
-        Arrasta imagens para aqui, ou clica para escolher ficheiros
+        Arrasta imagens para cá ou clique para escolher ficheiros
       </p>
       <input
         ref={inputRef}

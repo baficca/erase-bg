@@ -24,7 +24,7 @@ export function DownloadButton({
       disabled={disabled || !blob}
       className="rounded bg-blue-600 px-3 py-1 text-sm text-white disabled:cursor-not-allowed disabled:bg-gray-300"
     >
-      Descarregar PNG
+      Download PNG
     </button>
   )
 }
