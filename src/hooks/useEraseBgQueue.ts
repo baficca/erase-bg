@@ -50,6 +50,7 @@ export function useEraseBgQueue() {
 
     try {
       for (;;) {
+        if (!isMountedRef.current) break
         const next = itemsRef.current.find((item) => item.status === 'queued')
         if (!next) break
 
