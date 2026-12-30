@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@thebarbadev/erase-bg": "file:..",
+    "@thebarbadev/erase-bg": "link:..",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
