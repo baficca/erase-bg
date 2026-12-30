@@ -1,4 +1,4 @@
-import * as ort from 'onnxruntime-web';
+import * as ort from "onnxruntime-web";
 
 // Module-level singleton — the ONNX runtime session is expensive to create and
 // safe to reuse across calls because inference is stateless.
@@ -19,18 +19,18 @@ let sessionUrl: string | null = null;
  * @returns A ready-to-use ONNX inference session.
  */
 export async function getInferenceSession(modelUrl: string): Promise<ort.InferenceSession> {
-	if (session && sessionUrl === modelUrl) return session;
+  if (session && sessionUrl === modelUrl) return session;
 
-	if (session) {
-		await session.release();
-		session = null;
-		sessionUrl = null;
-	}
+  if (session) {
+    await session.release();
+    session = null;
+    sessionUrl = null;
+  }
 
-	session = await ort.InferenceSession.create(modelUrl, {
-		executionProviders: ['webgpu', 'wasm'],
-	});
-	sessionUrl = modelUrl;
+  session = await ort.InferenceSession.create(modelUrl, {
+    executionProviders: ["webgpu", "wasm"],
+  });
+  sessionUrl = modelUrl;
 
-	return session;
+  return session;
 }

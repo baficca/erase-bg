@@ -6,7 +6,7 @@ import type { EraseBgConfig } from "./types";
 export type { EraseBgConfig };
 
 const DEFAULT_CONFIG: Required<EraseBgConfig> = {
-	modelUrl: '/models/model.onnx',
+  modelUrl: "/models/model.onnx",
 };
 
 /**
@@ -38,13 +38,13 @@ const DEFAULT_CONFIG: Required<EraseBgConfig> = {
  * @throws {Error} If the model output is missing.
  */
 export async function eraseBg(blob: Blob, config?: EraseBgConfig): Promise<Blob> {
-	const { modelUrl } = {...DEFAULT_CONFIG, ...config};
-	const bitmap = await createImageBitmap(blob);
-	const {tensor, offsetX, offsetY, newWidth, newHeight} = await preprocess(bitmap);
-	const session = await getInferenceSession(modelUrl);
-	const output = await session.run({ input: tensor });
-	const mask = output['output'];
+  const { modelUrl } = { ...DEFAULT_CONFIG, ...config };
+  const bitmap = await createImageBitmap(blob);
+  const { tensor, offsetX, offsetY, newWidth, newHeight } = await preprocess(bitmap);
+  const session = await getInferenceSession(modelUrl);
+  const output = await session.run({ input: tensor });
+  const mask = output.output;
 
-	if (!mask) throw new Error('Model output is missing');
-	return postprocess(mask, bitmap, offsetX, offsetY, newWidth, newHeight);
+  if (!mask) throw new Error("Model output is missing");
+  return postprocess(mask, bitmap, offsetX, offsetY, newWidth, newHeight);
 }

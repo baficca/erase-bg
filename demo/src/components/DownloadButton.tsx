@@ -1,21 +1,13 @@
-export function DownloadButton({
-  blob,
-  filename,
-  disabled,
-}: {
-  blob?: Blob
-  filename: string
-  disabled: boolean
-}) {
+export function DownloadButton({ blob, filename, disabled }: { blob?: Blob; filename: string; disabled: boolean }) {
   const handleClick = () => {
-    if (!blob) return
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = filename
-    anchor.click()
-    URL.revokeObjectURL(url)
-  }
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <button
@@ -26,5 +18,5 @@ export function DownloadButton({
     >
       Download PNG
     </button>
-  )
+  );
 }

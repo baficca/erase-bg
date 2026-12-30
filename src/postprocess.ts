@@ -1,4 +1,4 @@
-import type { InferenceSession } from 'onnxruntime-web';
+import type { InferenceSession } from "onnxruntime-web";
 
 /**
  * Applies the model's segmentation mask to the original image and returns a
@@ -25,15 +25,15 @@ export async function postprocess(
   offsetX: number,
   offsetY: number,
   newWidth: number,
-  newHeight: number
+  newHeight: number,
 ): Promise<Blob> {
   const maskData = mask.data as Float32Array;
 
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Failed to get canvas context');
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Failed to get canvas context");
 
   ctx.drawImage(bitmap, 0, 0);
 
@@ -56,9 +56,9 @@ export async function postprocess(
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => {
       if (!b) {
-				return reject(new Error('Failed to convert canvas to blob'));	
-			}
-			resolve(b);
-    }, 'image/png')
-  })
+        return reject(new Error("Failed to convert canvas to blob"));
+      }
+      resolve(b);
+    }, "image/png");
+  });
 }

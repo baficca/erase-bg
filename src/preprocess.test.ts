@@ -1,84 +1,84 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
-import { preprocess } from './preprocess';
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { preprocess } from "./preprocess";
 
 function createFakeBitmap(width: number, height: number): ImageBitmap {
-	return { width, height } as unknown as ImageBitmap;
+  return { width, height } as unknown as ImageBitmap;
 }
 
 function installFakeCanvas(pixel: [number, number, number, number]) {
-	const drawImageCalls: unknown[][] = [];
+  const drawImageCalls: unknown[][] = [];
 
-	const ctx = {
-		imageSmoothingEnabled: false,
-		imageSmoothingQuality: 'low',
-		fillStyle: '',
-		fillRect: vi.fn(),
-		drawImage: vi.fn((...args: unknown[]) => drawImageCalls.push(args)),
-		getImageData: vi.fn((_x: number, _y: number, w: number, h: number) => {
-			const data = new Uint8ClampedArray(w * h * 4);
-			for (let i = 0; i < w * h; i++) {
-				data[i * 4] = pixel[0];
-				data[i * 4 + 1] = pixel[1];
-				data[i * 4 + 2] = pixel[2];
-				data[i * 4 + 3] = pixel[3];
-			}
-			return { data } as unknown as ImageData;
-		}),
-	};
+  const ctx = {
+    imageSmoothingEnabled: false,
+    imageSmoothingQuality: "low",
+    fillStyle: "",
+    fillRect: vi.fn(),
+    drawImage: vi.fn((...args: unknown[]) => drawImageCalls.push(args)),
+    getImageData: vi.fn((_x: number, _y: number, w: number, h: number) => {
+      const data = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0; i < w * h; i++) {
+        data[i * 4] = pixel[0];
+        data[i * 4 + 1] = pixel[1];
+        data[i * 4 + 2] = pixel[2];
+        data[i * 4 + 3] = pixel[3];
+      }
+      return { data } as unknown as ImageData;
+    }),
+  };
 
-	const canvas = {
-		width: 0,
-		height: 0,
-		getContext: vi.fn(() => ctx),
-	};
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext: vi.fn(() => ctx),
+  };
 
-	vi.spyOn(document, 'createElement').mockReturnValue(canvas as unknown as HTMLCanvasElement);
+  vi.spyOn(document, "createElement").mockReturnValue(canvas as unknown as HTMLCanvasElement);
 
-	return { ctx, drawImageCalls };
+  return { ctx, drawImageCalls };
 }
 
-describe('preprocess', () => {
-	afterEach(() => {
-		vi.restoreAllMocks();
-	});
+describe("preprocess", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
-	test('letterboxes a wider-than-tall image and centers it vertically', async () => {
-		const { drawImageCalls } = installFakeCanvas([0, 0, 0, 255]);
-		const bitmap = createFakeBitmap(2048, 1024);
+  test("letterboxes a wider-than-tall image and centers it vertically", async () => {
+    const { drawImageCalls } = installFakeCanvas([0, 0, 0, 255]);
+    const bitmap = createFakeBitmap(2048, 1024);
 
-		const result = await preprocess(bitmap);
+    const result = await preprocess(bitmap);
 
-		expect(result.newWidth).toBe(1024);
-		expect(result.newHeight).toBe(512);
-		expect(result.offsetX).toBe(0);
-		expect(result.offsetY).toBe(256);
-		expect(drawImageCalls[0]).toEqual([bitmap, 0, 256, 1024, 512]);
-	});
+    expect(result.newWidth).toBe(1024);
+    expect(result.newHeight).toBe(512);
+    expect(result.offsetX).toBe(0);
+    expect(result.offsetY).toBe(256);
+    expect(drawImageCalls[0]).toEqual([bitmap, 0, 256, 1024, 512]);
+  });
 
-	test('letterboxes a taller-than-wide image and centers it horizontally', async () => {
-		installFakeCanvas([0, 0, 0, 255]);
-		const bitmap = createFakeBitmap(512, 1024);
+  test("letterboxes a taller-than-wide image and centers it horizontally", async () => {
+    installFakeCanvas([0, 0, 0, 255]);
+    const bitmap = createFakeBitmap(512, 1024);
 
-		const result = await preprocess(bitmap);
+    const result = await preprocess(bitmap);
 
-		expect(result.newWidth).toBe(512);
-		expect(result.newHeight).toBe(1024);
-		expect(result.offsetX).toBe(256);
-		expect(result.offsetY).toBe(0);
-	});
+    expect(result.newWidth).toBe(512);
+    expect(result.newHeight).toBe(1024);
+    expect(result.offsetX).toBe(256);
+    expect(result.offsetY).toBe(0);
+  });
 
-	test('builds a [1, 3, 1024, 1024] tensor with channels-first normalized RGB', async () => {
-		installFakeCanvas([51, 102, 153, 255]); // 0.2, 0.4, 0.6
-		const bitmap = createFakeBitmap(1024, 1024);
+  test("builds a [1, 3, 1024, 1024] tensor with channels-first normalized RGB", async () => {
+    installFakeCanvas([51, 102, 153, 255]); // 0.2, 0.4, 0.6
+    const bitmap = createFakeBitmap(1024, 1024);
 
-		const { tensor } = await preprocess(bitmap);
+    const { tensor } = await preprocess(bitmap);
 
-		expect(tensor.dims).toEqual([1, 3, 1024, 1024]);
+    expect(tensor.dims).toEqual([1, 3, 1024, 1024]);
 
-		const stride = 1024 * 1024;
-		const data = tensor.data as Float32Array;
-		expect(data[0]).toBeCloseTo(51 / 255);
-		expect(data[stride]).toBeCloseTo(102 / 255);
-		expect(data[stride * 2]).toBeCloseTo(153 / 255);
-	});
+    const stride = 1024 * 1024;
+    const data = tensor.data as Float32Array;
+    expect(data[0]).toBeCloseTo(51 / 255);
+    expect(data[stride]).toBeCloseTo(102 / 255);
+    expect(data[stride * 2]).toBeCloseTo(153 / 255);
+  });
 });
