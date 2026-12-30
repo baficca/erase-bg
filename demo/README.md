@@ -4,7 +4,7 @@ A small React + TypeScript demo showcasing [`@thebarbadev/erase-bg`](https://git
 
 Drag images in, watch them get processed one at a time, and download the results as PNGs with transparent backgrounds.
 
-[![Live Demo](https://img.shields.io/badge/demo-live-blue)](https://thebarbadev.github.io/erase-bg-demo/)
+[![Live Demo](https://img.shields.io/badge/demo-live-blue)](https://thebarbadev.github.io/erase-bg/)
 
 ## How it works
 
@@ -36,7 +36,7 @@ npm run dev
 
 ## Deployment
 
-This is a fully static app (no backend) meant to be hosted on GitHub Pages or any static host. `vite.config.ts` sets `base: '/erase-bg-demo/'` for GitHub Pages project-site routing — update it if you deploy elsewhere.
+This is a fully static app (no backend). Every push to `main` publishes it to GitHub Pages through `.github/workflows/ci-cd.yml`. `vite.config.ts` sets `base: '/erase-bg/'` for GitHub Pages project-site routing — update it if you deploy elsewhere.
 
 ## Stack
 
