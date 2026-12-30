@@ -15,13 +15,15 @@ Drag images in, watch them get processed one at a time, and download the results
 
 ## Getting started
 
-This builds against a local dependency on [@thebarbadev/erase-bg](https://github.com/thebarbadev/erase-bg):
+The demo uses the library from the root of this repository, so build the library first. From the root:
 
-```json
-"@thebarbadev/erase-bg": "file:/path/to/erase-bg/thebarbadev-erase-bg-0.1.0.tgz"
+```bash
+npm install
+npm run build
+cd demo
+npm install
+npm run dev
 ```
-
-Since [@thebarbadev/erase-bg](https://github.com/thebarbadev/erase-bg) isn't published to the npm registry, clone it as a sibling repository and follow its installation instructions.
 
 ## Scripts
 

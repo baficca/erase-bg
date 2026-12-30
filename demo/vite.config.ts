@@ -6,4 +6,6 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: '/erase-bg-demo/',
   plugins: [react(), tailwindcss()],
+  // The library and its ONNX Runtime files live in the repository root.
+  server: { fs: { allow: ['..'] } },
 })
