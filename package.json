@@ -35,7 +35,7 @@
     "typescript": "^5 || ^6"
   },
   "dependencies": {
-    "onnxruntime-web": "^1.26.0"
+    "onnxruntime-web": "^1.31.1"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
