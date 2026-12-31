@@ -1,5 +1,19 @@
 import type { InferenceSession } from "onnxruntime-web";
 
+/** Width and height of the model's input, and so of the mask it returns. */
+const MODEL_INPUT_SIZE = 1024;
+
+/**
+ * Finds the mask column (or row) for an image column (or row). It samples at the center of the image
+ * pixel and never leaves the area the photo takes up in the mask.
+ */
+function maskPositionForPixel(pixelPosition: number, imageSize: number, scaledSize: number, padding: number): number {
+  const pixelCenter = pixelPosition + 0.5;
+  const positionInPhoto = Math.floor((pixelCenter * scaledSize) / imageSize);
+  const lastPositionInPhoto = scaledSize - 1;
+  return padding + Math.min(lastPositionInPhoto, positionInPhoto);
+}
+
 /**
  * Applies the model's segmentation mask to the original image and returns a
  * transparent-background PNG as a {@link Blob}.
@@ -42,10 +56,10 @@ export async function postprocess(
 
   for (let y = 0; y < bitmap.height; y++) {
     for (let x = 0; x < bitmap.width; x++) {
-      const maskX = Math.round((x * newWidth) / bitmap.width + offsetX);
-      const maskY = Math.round((y * newHeight) / bitmap.height + offsetY);
-      const maskIdx = maskY * 1024 + maskX;
-      const alpha = maskData[maskIdx]! * 255;
+      const maskX = maskPositionForPixel(x, bitmap.width, newWidth, offsetX);
+      const maskY = maskPositionForPixel(y, bitmap.height, newHeight, offsetY);
+      const maskIndex = maskY * MODEL_INPUT_SIZE + maskX;
+      const alpha = maskData[maskIndex]! * 255;
       const pixelIdx = (y * bitmap.width + x) * 4;
       outData[pixelIdx + 3] = alpha;
     }

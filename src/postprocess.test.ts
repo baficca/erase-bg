@@ -1,6 +1,18 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { postprocess } from "./postprocess";
 
+/** Width and height of the model's mask. */
+const MODEL_INPUT_SIZE = 1024;
+
+/** Values stored per pixel in canvas image data: red, green, blue and alpha. */
+const RGBA_CHANNEL_COUNT = 4;
+
+/** Position of the alpha channel inside a pixel. */
+const ALPHA_CHANNEL_OFFSET = 3;
+
+/** Alpha of a fully visible pixel. */
+const OPAQUE_ALPHA = 255;
+
 function createFakeBitmap(width: number, height: number): ImageBitmap {
   return { width, height } as unknown as ImageBitmap;
 }
@@ -51,6 +63,39 @@ describe("postprocess", () => {
     expect(outData[11]).toBe(128); // pixel (0,1) alpha (127.5 rounded)
     expect(outData[15]).toBe(64); // pixel (1,1) alpha (63.75 rounded)
   });
+
+  test.each([
+    { width: 2048, height: 2048, offsetX: 0, offsetY: 0, newWidth: 1024, newHeight: 1024 },
+    { width: 2048, height: 1536, offsetX: 0, offsetY: 128, newWidth: 1024, newHeight: 768 },
+    { width: 1536, height: 2048, offsetX: 128, offsetY: 0, newWidth: 768, newHeight: 1024 },
+  ])(
+    "reads the last row and column of a $width×$height image from the edges of the photo in the mask",
+    async ({ width, height, offsetX, offsetY, newWidth, newHeight }) => {
+      const { outData } = installFakeCanvas(width, height, new Blob(["fake"]));
+      const bitmap = createFakeBitmap(width, height);
+
+      // Only the last row and column of the photo area are foreground, so reading anywhere else
+      // gives a transparent pixel.
+      const maskData = new Float32Array(MODEL_INPUT_SIZE * MODEL_INPUT_SIZE);
+      const lastPhotoColumn = offsetX + newWidth - 1;
+      const lastPhotoRow = offsetY + newHeight - 1;
+      for (let y = offsetY; y <= lastPhotoRow; y++) {
+        maskData[y * MODEL_INPUT_SIZE + lastPhotoColumn] = 1;
+      }
+      for (let x = offsetX; x <= lastPhotoColumn; x++) {
+        maskData[lastPhotoRow * MODEL_INPUT_SIZE + x] = 1;
+      }
+
+      await postprocess({ data: maskData } as never, bitmap, offsetX, offsetY, newWidth, newHeight);
+
+      const alphaAt = (x: number, y: number) => outData[(y * width + x) * RGBA_CHANNEL_COUNT + ALPHA_CHANNEL_OFFSET];
+      const lastColumnAlphas = Array.from({ length: height }, (_, y) => alphaAt(width - 1, y));
+      const lastRowAlphas = Array.from({ length: width }, (_, x) => alphaAt(x, height - 1));
+
+      expect(lastColumnAlphas.every((alpha) => alpha === OPAQUE_ALPHA)).toBe(true);
+      expect(lastRowAlphas.every((alpha) => alpha === OPAQUE_ALPHA)).toBe(true);
+    },
+  );
 
   test("rejects when the canvas cannot be converted to a blob", async () => {
     const bitmap = createFakeBitmap(1, 1);
