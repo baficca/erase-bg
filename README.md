@@ -24,9 +24,9 @@ This library isn't published to the npm registry. To use it, build a local tarba
 In this repo:
 
 ```bash
-npm install
-npm run build
-npm pack
+bun install
+bun run build
+bun pm pack
 ```
 
 This produces a `thebarbadev-erase-bg-<version>.tgz` file. In your project, install it from the path to that file:

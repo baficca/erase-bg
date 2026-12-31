@@ -18,21 +18,22 @@ Drag images in, watch them get processed one at a time, and download the results
 The demo uses the library from the root of this repository, so build the library first. From the root:
 
 ```bash
-npm install
-npm run build
+bun install
+bun run build
 cd demo
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 ## Scripts
 
 | Command           | Description                              |
 | ------------------ | ----------------------------------------- |
-| `npm run dev`      | Start the Vite dev server                 |
-| `npm run build`    | Type-check and build for production       |
-| `npm run lint`     | Run ESLint                                |
-| `npm run preview`  | Preview the production build locally      |
+| `bun run dev`      | Start the Vite dev server                 |
+| `bun run build`    | Type-check and build for production       |
+| `bun run preview`  | Preview the production build locally      |
+
+Linting and formatting run from the root of the repository with `bun run check`.
 
 ## Deployment
 
@@ -42,7 +43,7 @@ This is a fully static app (no backend). Every push to `main` publishes it to Gi
 
 - React + TypeScript, built with Vite
 - Tailwind CSS for styling
-- ESLint (with `eslint-plugin-react-hooks`) for linting
+- Biome for linting and formatting, configured at the root of the repository
 - No React Compiler — the project is small enough that it isn't worth the added build complexity
 
 ## Project structure
