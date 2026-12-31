@@ -1,27 +1,41 @@
+<div align="center">
+
 # Erase BG
+
+Remove image backgrounds right in the browser. No server, no API key, and no image ever leaves the device.
 
 [![CI/CD](https://github.com/thebarbadev/erase-bg/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/thebarbadev/erase-bg/actions/workflows/ci-cd.yml)
 
-Remove image backgrounds entirely in the browser — no server, no API key, no data leaves the device.
-
-**[Live demo →](https://thebarbadev.github.io/erase-bg/)**
-
-The library runs an [ISNet](https://huggingface.co/imgly/isnet-general-onnx) ONNX segmentation model via [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html), using WebGPU when available and falling back to WASM.
+**[Try the live demo →](https://thebarbadev.github.io/erase-bg/)**
 
 | Before | After |
-|---|---|
-| ![Before](./docs/images/before.png) | ![After](./docs/images/after.png) |
+|:---:|:---:|
+| <img src="./docs/images/before.png" alt="Gray sneakers on a pink and blue background" width="320"> | <img src="./docs/images/after.png" alt="The same sneakers with the background removed" width="320"> |
 
-## Requirements
+</div>
 
-- Browser environment (uses `ImageBitmap`, `canvas`, `onnxruntime-web`)
-- An ISNet-compatible ONNX model (see [model setup](#model-setup))
+## ✨ What it does
 
-## Installation
+- ✂️ **Removes the background of an image** and returns a transparent PNG, at the original resolution.
+- 🔒 **Keeps images private.** All processing happens on the user's device.
+- ⚡ **Runs on the GPU** with WebGPU, and falls back to WASM on its own when WebGPU isn't available.
+- 🧩 **One function to learn:** an image goes in, a PNG comes out.
+- 📦 **Loads the model once** per page, however many images you process.
+- 🔷 **Written in TypeScript**, with types included.
 
-This library isn't published to the npm registry. To use it, build a local tarball and install it directly into your project.
+## 💡 Why
 
-In this repo:
+It started with a product I wanted to build, which needed to remove image backgrounds. I had three conditions: not paying anyone for it, not subscribing to a service, and not having to open the source of what I was building. I couldn't find a decent library that met all three, but along the way I came across a good model under the MIT license, [ISNet](https://huggingface.co/imgly/isnet-general-onnx).
+
+The product never happened, but I wanted to build this part anyway, to learn how it actually works. So I took the model and wrote everything around it myself. (I guess the background was the best part of the product, haha.)
+
+That makes this a study project, not meant for production. It handles one image at a time, and squeezing out every bit of performance was never the point. I'm not taking pull requests, but feel free to fork it and make it yours.
+
+## 🚀 Getting started
+
+### 1. Install the library
+
+As a study project, it isn't published to npm, so build the package from this repository:
 
 ```bash
 bun install
@@ -29,94 +43,78 @@ bun run build
 bun pm pack
 ```
 
-This produces a `thebarbadev-erase-bg-<version>.tgz` file. In your project, install it from the path to that file:
+Then install the generated file in your project, with the package manager you use:
 
 ```bash
-npm install /path/to/thebarbadev-erase-bg-0.1.0.tgz
-# or
-yarn add /path/to/thebarbadev-erase-bg-0.1.0.tgz
-# or
-pnpm add /path/to/thebarbadev-erase-bg-0.1.0.tgz
-# or
 bun add /path/to/thebarbadev-erase-bg-0.1.0.tgz
 ```
 
-## Quick start
+### 2. Get the model
+
+Download one of the versions of [ISNet from Hugging Face](https://huggingface.co/imgly/isnet-general-onnx/tree/main/onnx) and put it in your project's public folder, for example `public/models/model.onnx`:
+
+| File | Size |
+|---|---|
+| `model.onnx` | 176 MB |
+| `model_fp16.onnx`, half precision, used in the demo | 88 MB |
+
+### 3. Remove a background
 
 ```ts
-import { eraseBg } from '@thebarbadev/erase-bg';
+import { eraseBg } from "@thebarbadev/erase-bg";
 
-const input = document.querySelector<HTMLInputElement>('#file')!;
+const fileInput = document.querySelector<HTMLInputElement>("#file")!;
+const resultImage = document.querySelector<HTMLImageElement>("#result")!;
 
-input.addEventListener('change', async () => {
-  const blob = await eraseBg(input.files![0], { modelUrl: '/models/model.onnx' });
-  document.querySelector<HTMLImageElement>('#result')!.src = URL.createObjectURL(blob);
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files?.[0];
+  if (!file) return;
+
+  const cutout = await eraseBg(file, { modelUrl: "/models/model.onnx" });
+  resultImage.src = URL.createObjectURL(cutout);
 });
 ```
 
-## API
+The first call takes longer, because it downloads the model.
 
-The library exposes a single function: pass in the image blob and, optionally, a config object to point to a custom ONNX model path.
+## 📚 API
 
 ### `eraseBg(blob, config?)`
 
+Returns a `Promise<Blob>` with the transparent PNG.
+
 | Parameter | Type | Description |
 |---|---|---|
-| `blob` | `Blob` | Image data to process. Any `Blob` or `File` containing a supported image format. |
-| `config` | `EraseBgConfig` | Optional configuration object. |
+| `blob` | `Blob` | The image, as a `Blob` or `File`, in any format the browser can open. |
+| `config.modelUrl` | `string` | Address of the ONNX model. Default: `/models/model.onnx`. |
 
-Returns `Promise<Blob>` — a transparent PNG of the input image with the background removed.
+The promise is rejected if the image can't be read or the model can't be loaded or run.
 
-Throws if the model output is missing.
+> [!NOTE]
+> Process one image at a time: wait for a call to finish before starting the next. Overlapping calls fail on WebGPU.
 
-### `EraseBgConfig`
+## 🧠 How it works
 
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `modelUrl` | `string` | `'/models/model.onnx'` | URL to the ONNX segmentation model. |
+1. **Prepare the image.** The model only takes 1024×1024 images, so the photo is scaled to fit without distortion and the rest is filled with black.
+2. **Run the model.** ISNet, a neural network trained to separate the subject from the background, says how likely each pixel is to be part of the subject. That result is called a mask.
+3. **Apply the mask.** The mask is mapped back to the original size and becomes the transparency of the image. The colors stay as they were.
 
-## Model setup
+The details are in the [architecture](docs/architecture.md), and the reasons behind the main choices in the [technical decisions](docs/technical-decisions.md).
 
-Download the pre-trained ISNet model from Hugging Face:
+## 🛠️ Stack
 
-```
-https://huggingface.co/imgly/isnet-general-onnx
-```
+- **TypeScript** for the library and the demo.
+- **ONNX Runtime Web** runs the model, on WebGPU or WASM. It's the only runtime dependency.
+- **Canvas 2D** reads the pixels and writes the PNG.
+- **Vitest** for the tests.
+- **Bun**, **tsdown**, and **Biome** for tooling.
+- **React + Vite + Tailwind CSS** in the [demo](docs/demo.md).
 
-Place the `.onnx` file in your project's public directory (e.g. `public/models/model.onnx`) and pass the URL to `eraseBg`:
+## 🙏 Credits
 
-```ts
-await eraseBg(file, { modelUrl: '/models/model.onnx' });
-```
+- [ISNet](https://github.com/xuebinqin/DIS), by Xuebin Qin and co-authors, in the [ONNX version](https://huggingface.co/imgly/isnet-general-onnx) published by IMG.LY.
+- [`@imgly/background-removal`](https://github.com/imgly/background-removal-js), which inspired this project.
 
-The ONNX session is a module-level singleton — the model is downloaded and compiled only once per page load, regardless of how many times `eraseBg` is called.
-
-## How it works
-
-```
-File → ImageBitmap → preprocess → ONNX inference → postprocess → PNG Blob
-```
-
-1. **Preprocess** — letterbox-scales the image to 1024×1024, normalizes pixel values to [0, 1], and builds a `[1, 3, 1024, 1024]` float32 tensor.
-2. **Inference** — runs the tensor through the ONNX model to obtain a per-pixel foreground probability mask.
-3. **Postprocess** — maps the mask back to the original image resolution, writes the alpha channel, and exports the result as a PNG blob.
-
-## Browser compatibility
-
-| Feature | Used for | Fallback |
-|---|---|---|
-| WebGPU | Fast GPU inference | WASM (automatic) |
-| `canvas` | Image processing | — |
-| `ImageBitmap` | Efficient image decoding | — |
-
-## About this project
-
-Built as a focused, from-scratch implementation of client-side background
-removal — covering the full pipeline (preprocessing, ONNX inference,
-postprocessing) rather than wrapping an existing library. Not intended
-to replace production-grade tools like `@imgly/background-removal-js`;
-the goal here was understanding and implementing the pipeline end-to-end.
-
-## License
+## 📄 License
 
 MIT © [TheBarba](https://thebarba.dev)
