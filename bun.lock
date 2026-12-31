@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "@thebarbadev/erase-bg",
+      "name": "@baficca/erase-bg",
       "dependencies": {
         "onnxruntime-web": "^1.31.1",
       },

@@ -4,9 +4,9 @@
 
 Remove image backgrounds right in the browser. No server, no API key, and no image ever leaves the device.
 
-[![CI/CD](https://github.com/thebarbadev/erase-bg/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/thebarbadev/erase-bg/actions/workflows/ci-cd.yml)
+[![CI/CD](https://github.com/baficca/erase-bg/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/baficca/erase-bg/actions/workflows/ci-cd.yml)
 
-**[Try the live demo →](https://thebarbadev.github.io/erase-bg/)**
+**[Try the live demo →](https://erase-bg.thebarba.dev/)**
 
 | Before | After |
 |:---:|:---:|
@@ -46,7 +46,7 @@ bun pm pack
 Then install the generated file in your project, with the package manager you use:
 
 ```bash
-bun add /path/to/thebarbadev-erase-bg-0.1.0.tgz
+bun add /path/to/baficca-erase-bg-0.1.0.tgz
 ```
 
 ### 2. Get the model
@@ -61,7 +61,7 @@ Download one of the versions of [ISNet from Hugging Face](https://huggingface.co
 ### 3. Remove a background
 
 ```ts
-import { eraseBg } from "@thebarbadev/erase-bg";
+import { eraseBg } from "@baficca/erase-bg";
 
 const fileInput = document.querySelector<HTMLInputElement>("#file")!;
 const resultImage = document.querySelector<HTMLImageElement>("#result")!;
@@ -117,4 +117,4 @@ The details are in the [architecture](docs/architecture.md), and the reasons beh
 
 ## 📄 License
 
-MIT © [TheBarba](https://thebarba.dev)
+MIT © [Baficca](https://thebarba.dev)

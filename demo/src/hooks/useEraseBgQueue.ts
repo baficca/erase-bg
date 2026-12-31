@@ -1,4 +1,4 @@
-import { eraseBg } from "@thebarbadev/erase-bg";
+import { eraseBg } from "@baficca/erase-bg";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MODEL_URL } from "../config";
 

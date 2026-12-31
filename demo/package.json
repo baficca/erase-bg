@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@thebarbadev/erase-bg": "link:..",
+    "@baficca/erase-bg": "link:..",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,9 +1,9 @@
 {
-  "name": "@thebarbadev/erase-bg",
+  "name": "@baficca/erase-bg",
   "version": "0.1.0",
   "description": "Remove background from images in the browser using AI",
   "keywords": [
-    "thebarbadev",
+    "baficca",
     "erase-bg",
     "erase-background",
     "remove-background",
@@ -14,11 +14,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git@github.com:thebarbadev/erase-bg.git"
+    "url": "git@github.com:baficca/erase-bg.git"
   },
   "license": "MIT",
   "author": {
-    "name": "TheBarba",
+    "name": "Baficca",
     "email": "contact@thebarba.dev",
     "url": "https://thebarba.dev"
   },
