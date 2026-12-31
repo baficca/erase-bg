@@ -17,7 +17,7 @@ flowchart LR
 
 - **Preprocess** (`src/preprocess.ts`): the model only takes 1024×1024 images. The image is scaled to fit without distortion, and the rest is filled with white (letterbox, [ADR 010](adr/010-white-letterbox-bars.md)). The pixels become a tensor, the array of numbers the model reads, with each color channel normalized as `(value - 128) / 256`, as the model's `preprocessor_config.json` asks.
 - **Inference** (`src/session.ts`): the model answers with a mask, the probability of each pixel being foreground.
-- **Postprocess** (`src/postprocess.ts`): for each pixel of the original image, finds the matching point of the mask by undoing the letterbox, and writes it as transparency. It samples at the center of the pixel and stays inside the area the photo takes up in the mask, so the edges never read the white bars or wrap to another row. The colors come from the original, so the result keeps its resolution.
+- **Postprocess** (`src/postprocess.ts`): for each pixel of the original image, finds the matching point of the mask by undoing the letterbox, and multiplies the transparency of the image by it, so what was already transparent stays transparent. It samples at the center of the pixel and stays inside the area the photo takes up in the mask, so the edges never read the white bars or wrap to another row. The colors come from the original, so the result keeps its resolution.
 
 ## Session
 

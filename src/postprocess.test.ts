@@ -18,7 +18,8 @@ function createFakeBitmap(width: number, height: number): ImageBitmap {
 }
 
 function installFakeCanvas(width: number, height: number, blob: Blob | null) {
-  const outData = new Uint8ClampedArray(width * height * 4);
+  // Every pixel starts opaque, like an ordinary photo.
+  const outData = new Uint8ClampedArray(width * height * RGBA_CHANNEL_COUNT).fill(OPAQUE_ALPHA);
   const putImageDataCalls: ImageData[] = [];
 
   const ctx = {
@@ -62,6 +63,29 @@ describe("postprocess", () => {
     expect(outData[7]).toBe(255); // pixel (1,0) alpha
     expect(outData[11]).toBe(128); // pixel (0,1) alpha (127.5 rounded)
     expect(outData[15]).toBe(64); // pixel (1,1) alpha (63.75 rounded)
+  });
+
+  test("combines the mask with the transparency the image already had", async () => {
+    const width = 3;
+    const height = 1;
+    const { outData } = installFakeCanvas(width, height, new Blob(["fake"]));
+    const bitmap = createFakeBitmap(width, height);
+
+    const transparentAlpha = 0;
+    const halfTransparentAlpha = 128;
+    const originalAlphas = [transparentAlpha, halfTransparentAlpha, halfTransparentAlpha];
+    originalAlphas.forEach((alpha, x) => {
+      outData[x * RGBA_CHANNEL_COUNT + ALPHA_CHANNEL_OFFSET] = alpha;
+    });
+
+    // The photo fills the first row of the mask, one mask column per image column.
+    const maskData = new Float32Array(MODEL_INPUT_SIZE * MODEL_INPUT_SIZE);
+    maskData.set([1, 1, 0.5]);
+
+    await postprocess({ data: maskData } as never, bitmap, 0, 0, width, height);
+
+    const resultAlphas = originalAlphas.map((_, x) => outData[x * RGBA_CHANNEL_COUNT + ALPHA_CHANNEL_OFFSET]);
+    expect(resultAlphas).toEqual([transparentAlpha, halfTransparentAlpha, halfTransparentAlpha / 2]);
   });
 
   test.each([
