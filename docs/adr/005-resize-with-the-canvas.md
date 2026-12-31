@@ -1,6 +1,7 @@
 # ADR 005 - Resize with the canvas, keeping proportions | 2026-07-16
 
 - **Status:** Accepted
+- **Amended by:** [ADR 010](010-white-letterbox-bars.md)
 - **Area:** Pipeline
 
 ## Context

@@ -10,6 +10,12 @@ const MODEL_CHANNEL_STANDARD_DEVIATION = 256;
 /** Values stored per pixel in canvas image data: red, green, blue and alpha. */
 const RGBA_CHANNEL_COUNT = 4;
 
+/**
+ * Color behind the photo, seen by the model in the letterbox bars and in the transparent parts of the
+ * source. It's white because black bars made the model miss parts of the subject on some photos.
+ */
+const LETTERBOX_COLOR = "white";
+
 /** Converts a color channel from the canvas (0 to 255) to the range the model expects. */
 function normalizeChannelValue(channelValue: number): number {
   const centeredValue = channelValue - MODEL_CHANNEL_MEAN;
@@ -21,7 +27,7 @@ function normalizeChannelValue(channelValue: number): number {
  *
  * Steps:
  * 1. Letterbox-scales the image to fit inside a 1024×1024 canvas while
- *    preserving the aspect ratio. The unused area is filled with black.
+ *    preserving the aspect ratio. The unused area is filled with white.
  * 2. Reads back the pixel data and converts it to a channels-first
  *    `float32` array, normalizing each channel as `(value - 128) / 256`.
  * 3. Wraps the array in an ONNX tensor of shape `[1, 3, 1024, 1024]`.
@@ -47,7 +53,7 @@ export async function preprocess(bitmap: ImageBitmap): Promise<PreprocessResult>
   if (!ctx) throw new Error("Failed to get canvas 2d context");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.fillStyle = "black";
+  ctx.fillStyle = LETTERBOX_COLOR;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, offsetX, offsetY, newWidth, newHeight);
 

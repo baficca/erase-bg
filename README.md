@@ -95,7 +95,7 @@ The promise is rejected if the image can't be read or the model can't be loaded 
 
 ## 🧠 How it works
 
-1. **Prepare the image.** The model only takes 1024×1024 images, so the photo is scaled to fit without distortion and the rest is filled with black.
+1. **Prepare the image.** The model only takes 1024×1024 images, so the photo is scaled to fit without distortion and the rest is filled with white.
 2. **Run the model.** ISNet, a neural network trained to separate the subject from the background, says how likely each pixel is to be part of the subject. That result is called a mask.
 3. **Apply the mask.** The mask is mapped back to the original size and becomes the transparency of the image. The colors stay as they were.
 

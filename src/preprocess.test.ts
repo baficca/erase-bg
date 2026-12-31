@@ -12,11 +12,13 @@ function createFakeBitmap(width: number, height: number): ImageBitmap {
 function installFakeCanvas(pixel: [number, number, number, number]) {
   const drawImageCalls: unknown[][] = [];
 
+  const fillColors: string[] = [];
+
   const ctx = {
     imageSmoothingEnabled: false,
     imageSmoothingQuality: "low",
     fillStyle: "",
-    fillRect: vi.fn(),
+    fillRect: vi.fn(() => fillColors.push(ctx.fillStyle)),
     drawImage: vi.fn((...args: unknown[]) => drawImageCalls.push(args)),
     getImageData: vi.fn((_x: number, _y: number, w: number, h: number) => {
       const data = new Uint8ClampedArray(w * h * 4);
@@ -38,7 +40,7 @@ function installFakeCanvas(pixel: [number, number, number, number]) {
 
   vi.spyOn(document, "createElement").mockReturnValue(canvas as unknown as HTMLCanvasElement);
 
-  return { ctx, drawImageCalls };
+  return { ctx, drawImageCalls, fillColors };
 }
 
 describe("preprocess", () => {
@@ -69,6 +71,16 @@ describe("preprocess", () => {
     expect(result.newHeight).toBe(1024);
     expect(result.offsetX).toBe(256);
     expect(result.offsetY).toBe(0);
+  });
+
+  test("fills the letterbox bars with white", async () => {
+    const { ctx, fillColors } = installFakeCanvas([0, 0, 0, 255]);
+    const bitmap = createFakeBitmap(2048, 1024);
+
+    await preprocess(bitmap);
+
+    expect(fillColors).toEqual(["white"]);
+    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 1024, 1024);
   });
 
   test("builds a [1, 3, 1024, 1024] tensor with channels-first normalized RGB", async () => {
