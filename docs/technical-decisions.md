@@ -22,3 +22,4 @@ An architecture decision record (ADR) is a short note on one decision: what was 
 | [006](adr/006-not-published-to-npm.md) | [Not published to npm](adr/006-not-published-to-npm.md) | 2026-07-16 | Infra | Accepted |
 | [007](adr/007-demo-in-the-same-repository.md) | [Demo in the same repository, published by GitHub Actions](adr/007-demo-in-the-same-repository.md) | 2026-12-30 | Demo | Accepted |
 | [008](adr/008-bun-tsdown-and-biome.md) | [Bun, tsdown, and Biome for tooling](adr/008-bun-tsdown-and-biome.md) | 2026-12-30 | Build | Accepted |
+| [009](adr/009-no-changelog-or-versioning.md) | [No changelog or versioning](adr/009-no-changelog-or-versioning.md) | 2026-12-31 | Infra | Accepted |
