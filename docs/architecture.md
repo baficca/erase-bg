@@ -15,7 +15,7 @@ flowchart LR
     postprocess --> png(["PNG blob"])
 ```
 
-- **Preprocess** (`src/preprocess.ts`): the model only takes 1024×1024 images. The image is scaled to fit without distortion, and the rest is filled with black (letterbox). The pixels become a tensor, the array of numbers the model reads.
+- **Preprocess** (`src/preprocess.ts`): the model only takes 1024×1024 images. The image is scaled to fit without distortion, and the rest is filled with black (letterbox). The pixels become a tensor, the array of numbers the model reads, with each color channel normalized as `(value - 128) / 256`, as the model's `preprocessor_config.json` asks.
 - **Inference** (`src/session.ts`): the model answers with a mask, the probability of each pixel being foreground.
 - **Postprocess** (`src/postprocess.ts`): for each pixel of the original image, finds the matching point of the mask by undoing the letterbox, and writes it as transparency. The colors come from the original, so the result keeps its resolution.
 

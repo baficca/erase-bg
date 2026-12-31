@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { preprocess } from "./preprocess";
 
+// From the model's preprocessor_config.json (imgly/isnet-general-onnx).
+const MODEL_CHANNEL_MEAN = 128;
+const MODEL_CHANNEL_STANDARD_DEVIATION = 256;
+
 function createFakeBitmap(width: number, height: number): ImageBitmap {
   return { width, height } as unknown as ImageBitmap;
 }
@@ -68,7 +72,7 @@ describe("preprocess", () => {
   });
 
   test("builds a [1, 3, 1024, 1024] tensor with channels-first normalized RGB", async () => {
-    installFakeCanvas([51, 102, 153, 255]); // 0.2, 0.4, 0.6
+    installFakeCanvas([51, 102, 153, 255]);
     const bitmap = createFakeBitmap(1024, 1024);
 
     const { tensor } = await preprocess(bitmap);
@@ -77,8 +81,8 @@ describe("preprocess", () => {
 
     const stride = 1024 * 1024;
     const data = tensor.data as Float32Array;
-    expect(data[0]).toBeCloseTo(51 / 255);
-    expect(data[stride]).toBeCloseTo(102 / 255);
-    expect(data[stride * 2]).toBeCloseTo(153 / 255);
+    expect(data[0]).toBeCloseTo((51 - MODEL_CHANNEL_MEAN) / MODEL_CHANNEL_STANDARD_DEVIATION);
+    expect(data[stride]).toBeCloseTo((102 - MODEL_CHANNEL_MEAN) / MODEL_CHANNEL_STANDARD_DEVIATION);
+    expect(data[stride * 2]).toBeCloseTo((153 - MODEL_CHANNEL_MEAN) / MODEL_CHANNEL_STANDARD_DEVIATION);
   });
 });

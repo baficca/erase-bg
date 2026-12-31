@@ -6,8 +6,9 @@ export interface EraseBgConfig {
    * URL to the ONNX segmentation model.
    *
    * The model must accept a `float32` tensor of shape `[1, 3, 1024, 1024]`
-   * (normalized RGB, channels-first) and produce an `output` tensor of the
-   * same spatial size containing per-pixel foreground probabilities in [0, 1].
+   * (RGB normalized as `(value - 128) / 256`, channels-first) and produce an
+   * `output` tensor of the same spatial size containing per-pixel foreground
+   * probabilities in [0, 1].
    *
    * Compatible model: https://huggingface.co/imgly/isnet-general-onnx
    *
