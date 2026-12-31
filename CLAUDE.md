@@ -4,8 +4,17 @@ A library that removes image backgrounds entirely in the browser, so the image n
 
 - **Normalization**: the source of truth is the model's `preprocessor_config.json` on Hugging Face (`imgly/isnet-general-onnx`): mean 128, standard deviation 256.
 - **One inference at a time**: ONNX Runtime rejects overlapping `session.run` calls on WebGPU.
-- **The demo** lives in `demo/`. Read `docs/demo.md` before working on it.
-- **Decisions** are recorded as ADRs in `docs/adr/`. When a technical decision is made or changed, record it there as part of the same work, following `docs/technical-decisions.md`, which also lists the existing ones. Check that list before proposing a different approach.
+
+# Docs
+
+Update a doc in the same piece of work as the change that affects it.
+
+| Doc | Read it before | Update it when |
+|---|---|---|
+| `README.md` | Changing the public API or the setup steps | The API, the setup, the limitations, or the stack changes |
+| `docs/architecture.md` | Changing the pipeline, the session, or how they connect | A step, the session, or what the tests cover works differently |
+| `docs/technical-decisions.md` | Making or changing a technical decision, or proposing a different approach | A decision is made or changed: add an ADR in `docs/adr/`, following the steps there |
+| `docs/demo.md` | Working in `demo/` | What the demo does, or how it uses the library, changes |
 
 # Checks
 
